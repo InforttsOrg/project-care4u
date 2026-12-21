@@ -186,6 +186,10 @@ Mobile app builds (internal distribution)
                    └─────────────┘     └─────────────┘     └─────────────┘
 ```
 
+## Care4U Web Hosts
+
+The Flutter web app is published at `console.care4u.infortts.site`. The public landing page is published separately at `care4u.infortts.site` and links to the console. Pushes to `main` create Pages previews; production is published from `live`. The deployment workflow uses the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, plus the `CLOUDFLARE_ZONE_ID` Actions variable for `infortts.site`. Set `CLOUDFLARE_COM_ZONE_ID` only if the legacy `.com` hosts should be retained on Pages.
+
 ### Event-Driven Design
 
 | Event | Trigger | Handlers |
