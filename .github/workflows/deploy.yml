@@ -1,76 +1,95 @@
-name: Project Deployment (Care4U)
+name: Deploy Care4U Public Site and Console
 
 on:
   push:
     branches:
+      - main
       - live
-  workflow_dispatch:
+    paths:
+      - "apps/mobile/doctor_booking_flutter/**"
+      - "scripts/ensure-pages-projects.sh"
+      - "scripts/configure-pages-domains.sh"
+      - ".github/workflows/deploy.yml"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: care4u-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   deploy-web:
-    name: Deploy Care4U Dashboard to Cloudflare
+    name: Build Care4U and deploy Pages
     runs-on: [self-hosted, macOS, ARM64]
     permissions:
       contents: read
       deployments: write
     timeout-minutes: 30
     steps:
-      - name: Require Cloudflare secrets
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          missing=""
-          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
-          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing repository secrets:$missing"
-            exit 1
-          fi
-      - name: Checkout Medical
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Remove unavailable shared checkout
+        run: rm -rf shared
+      - uses: actions/checkout@v4
+        with:
+          repository: InforttsOrg/shared
+          token: ${{ secrets.GH_PAT || github.token }}
+          path: shared
 
       - name: Add Flutter to PATH
         run: |
           test -x "$HOME/develop/flutter/bin/flutter" || { echo "::error::Flutter not found at $HOME/develop/flutter"; exit 1; }
           echo "$HOME/develop/flutter/bin" >> "$GITHUB_PATH"
-      - name: Build Web
+
+      - name: Build Care4U console
+        working-directory: apps/mobile/doctor_booking_flutter
         run: |
-          cd apps/mobile/doctor_booking_flutter
           flutter pub get
           flutter build web --release --base-href "/" --no-tree-shake-icons
 
-      - name: Create Cloudflare Pages Project (if missing)
+      - name: Prepare public site output
         run: |
-          curl -X POST "https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/pages/projects" \
-               -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
-               -H "Content-Type: application/json" \
-               --data '{"name":"project-app-care4u", "production_branch":"live"}' || true
+          mkdir -p apps/mobile/doctor_booking_flutter/build/public-site
+          cp apps/mobile/doctor_booking_flutter/web/public.html apps/mobile/doctor_booking_flutter/build/public-site/index.html
+          cp apps/mobile/doctor_booking_flutter/web/favicon.png apps/mobile/doctor_booking_flutter/build/public-site/favicon.png
 
-      - name: Configure Custom Domain
-        run: |
-          curl -X POST "https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/pages/projects/project-app-care4u/domains" \
-               -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
-               -H "Content-Type: application/json" \
-               --data '{"name":"care4u.infortts.com"}' || true
+      - name: Require Cloudflare secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo 'CLOUDFLARE_API_TOKEN is required'; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'CLOUDFLARE_ACCOUNT_ID is required'; exit 1; }
 
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/pages-action@v1
+      - name: Ensure Pages projects use live for production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/ensure-pages-projects.sh
+
+      - name: Deploy public front to Pages
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: project-app-care4u
-          directory: apps/mobile/doctor_booking_flutter/build/web
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy apps/mobile/doctor_booking_flutter/build/public-site --project-name=care4u-public --branch=${{ github.ref_name }}
+
+      - name: Deploy console to Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/mobile/doctor_booking_flutter/build/web --project-name=care4u-console --branch=${{ github.ref_name }}
+
+      - name: Configure production domains
+        if: github.ref_name == 'live'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_COM_ZONE_ID: ${{ vars.CLOUDFLARE_COM_ZONE_ID }}
+        run: bash scripts/configure-pages-domains.sh
+
       - name: Cleanup
         if: always()
         uses: InforttsOrg/ci-actions/cleanup@main
