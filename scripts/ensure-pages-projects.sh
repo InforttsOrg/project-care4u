@@ -31,8 +31,11 @@ ensure_project() {
 
   production_branch="$(jq -r '.result.production_branch // empty' "$response_file")"
   if [[ "$production_branch" != "live" ]]; then
-    echo "Cloudflare Pages project ${project} must use live as its production branch." >&2
-    exit 1
+    curl --fail-with-body --silent --show-error --request PATCH \
+      "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${project}" \
+      --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+      --header "Content-Type: application/json" \
+      --data '{"production_branch":"live"}' >/dev/null
   fi
 }
 
