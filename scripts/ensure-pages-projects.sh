@@ -19,7 +19,7 @@ ensure_project() {
       "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects" \
       --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
       --header "Content-Type: application/json" \
-      --data "{\"name\":\"${project}\",\"production_branch\":\"live\"}" >/dev/null
+      --data "{\"name\":\"${project}\",\"production_branch\":\"main\"}" >/dev/null
     return
   fi
 
@@ -30,12 +30,12 @@ ensure_project() {
   fi
 
   production_branch="$(jq -r '.result.production_branch // empty' "$response_file")"
-  if [[ "$production_branch" != "live" ]]; then
+  if [[ "$production_branch" != "main" ]]; then
     curl --fail-with-body --silent --show-error --request PATCH \
       "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${project}" \
       --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
       --header "Content-Type: application/json" \
-      --data '{"production_branch":"live"}' >/dev/null
+      --data '{"production_branch":"main"}' >/dev/null
   fi
 }
 
