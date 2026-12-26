@@ -1,5 +1,13 @@
 # HealthFlow
 
+<!-- github-badges:start -->
+[![Stars](https://img.shields.io/github/stars/InforttsOrg/project-care4u?style=flat-square&logo=github)](https://github.com/InforttsOrg/project-care4u/stargazers) [![Forks](https://img.shields.io/github/forks/InforttsOrg/project-care4u?style=flat-square&logo=github)](https://github.com/InforttsOrg/project-care4u/network/members) [![Watchers](https://img.shields.io/github/watchers/InforttsOrg/project-care4u?style=flat-square&logo=github)](https://github.com/InforttsOrg/project-care4u/watchers) [![Issues](https://img.shields.io/github/issues/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u/issues) [![Pull Requests](https://img.shields.io/github/issues-pr/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u/pulls) [![Contributors](https://img.shields.io/github/contributors/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u/graphs/contributors)
+
+[![Last Commit](https://img.shields.io/github/last-commit/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u/commits) [![Commit Activity](https://img.shields.io/github/commit-activity/m/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u/pulse) [![Top Language](https://img.shields.io/github/languages/top/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u) [![Repo Size](https://img.shields.io/github/repo-size/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u) [![License](https://img.shields.io/github/license/InforttsOrg/project-care4u?style=flat-square)](https://github.com/InforttsOrg/project-care4u) [![Release](https://img.shields.io/github/v/release/InforttsOrg/project-care4u?include_prereleases&style=flat-square)](https://github.com/InforttsOrg/project-care4u/releases) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/InforttsOrg/project-care4u/pulls)
+
+[![CI: Deploy](https://github.com/InforttsOrg/project-care4u/actions/workflows/deploy.yml/badge.svg)](https://github.com/InforttsOrg/project-care4u/actions/workflows/deploy.yml)
+<!-- github-badges:end -->
+
 > **Event-driven, serverless healthcare booking & management platform with native apps**
 
 [![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-blue)](https://github.com)
@@ -552,3 +560,27 @@ MIT License - see [LICENSE](LICENSE) for details.
 ---
 
 **Built with ❤️ for better healthcare access**
+
+<!-- github-insights:start -->
+
+---
+
+## Star History
+
+<a href="https://star-history.com/#InforttsOrg/project-care4u&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=InforttsOrg/project-care4u&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=InforttsOrg/project-care4u&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=InforttsOrg/project-care4u&type=Date" />
+  </picture>
+</a>
+
+## Contributors & Activity
+
+<a href="https://github.com/InforttsOrg/project-care4u/graphs/contributors">
+  <img alt="Contributors" src="https://contrib.rocks/image?repo=InforttsOrg/project-care4u" />
+</a>
+
+- [Pulse & Summary](https://github.com/InforttsOrg/project-care4u/pulse) · [Commit Activity](https://github.com/InforttsOrg/project-care4u/graphs/commit-activity) · [Contributors Graph](https://github.com/InforttsOrg/project-care4u/graphs/contributors) · [Network Graph](https://github.com/InforttsOrg/project-care4u/network) · [Issues](https://github.com/InforttsOrg/project-care4u/issues) · [Pull Requests](https://github.com/InforttsOrg/project-care4u/pulls)
+
+<!-- github-insights:end -->
